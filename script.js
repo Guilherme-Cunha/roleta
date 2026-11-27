@@ -1692,10 +1692,14 @@ function escalaFechar(modalEl, conteudo) {
 let resumoLocal = null;     // o que o anfitrião publica: { segundos, pessoas }
 let resumoVisivel = false;
 
+// Ex.: 754 s → '12 minutos e 34 segundos'; 60 s → '1 minuto'; 5 s → '5 segundos'
 function formatarDuracaoReuniao(seg) {
     const min = Math.floor(seg / 60);
-    if (min < 1) return 'menos de 1 minuto';
-    return min === 1 ? '1 minuto' : `${min} minutos`;
+    const s = seg % 60;
+    const partes = [];
+    if (min > 0) partes.push(min === 1 ? '1 minuto' : `${min} minutos`);
+    if (s > 0 || min === 0) partes.push(s === 1 ? '1 segundo' : `${s} segundos`);
+    return partes.join(' e ');
 }
 
 function definirResumo(r) {

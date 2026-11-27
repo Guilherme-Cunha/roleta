@@ -420,7 +420,8 @@ window.obterEstado = function() {
         nomes: textoNomes,
         padrao: usandoListaPadrao,
         neoVoo: neoVooAtual,
-        enc: encLocal
+        enc: encLocal,
+        resumo: resumoLocal
     };
 };
 
@@ -523,6 +524,7 @@ window.aplicarEstadoRemoto = function(estado) {
 
     if (jaRecebido && giro && timerEstado.pessoa.giroId === giro.id && falaAntes !== giro.id) pressionarBotao(document.getElementById('okBtn'));
     aplicarVooRemoto(novo.neoVoo);
+    definirResumo(novo.resumo || null);
     aplicarEncerramentoRemoto(novo.enc);
 
     atualizarBotao();
@@ -848,7 +850,7 @@ function confirmarVencedor() {
         const namesInput = document.getElementById('names');
         if (namesInput) namesInput.value = '';
         window.setupWheel('');
-        encerrarReuniao();
+        abrirResumo();
     }
 
     atualizarBotao();
@@ -1683,6 +1685,63 @@ function escalaFechar(modalEl, conteudo) {
         modalEl.style.display = 'none';
     };
 }
+
+// RESUMO DA REUNIÃO
+// Depois do último sorteado ("Encerrar"), aparece quanto tempo a reunião durou. Só no OK dessa janela
+// começa a tela de encerramento. Os espectadores veem a mesma janela (estado.resumo).
+let resumoLocal = null;     // o que o anfitrião publica: { segundos, pessoas }
+let resumoVisivel = false;
+
+function formatarDuracaoReuniao(seg) {
+    const min = Math.floor(seg / 60);
+    if (min < 1) return 'menos de 1 minuto';
+    return min === 1 ? '1 minuto' : `${min} minutos`;
+}
+
+function definirResumo(r) {
+    const el = document.getElementById('resumo');
+    if (!r) {
+        if (resumoVisivel) {
+            resumoVisivel = false;
+            el.style.display = 'none';
+        }
+        return;
+    }
+    if (resumoVisivel) return;
+    resumoVisivel = true;
+
+    const seg = Math.max(0, Math.round(r.segundos || 0));
+    const pessoas = r.pessoas || 0;
+    document.getElementById('resumoDuracao').textContent = 'A reunião durou ' + formatarDuracaoReuniao(seg);
+    document.getElementById('resumoDetalhe').textContent =
+        `Tempo total: ${formatarTempo(seg)} · ${pessoas} ${pessoas === 1 ? 'pessoa falou' : 'pessoas falaram'}`;
+    document.getElementById('resumoOk').classList.toggle('somente-leitura', !!window.isViewer);
+
+    el.style.display = 'flex';
+    if (!reduzMovimento) {
+        document.getElementById('resumoConteudo').animate(
+            [{ transform: 'scale(0.7)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }],
+            { duration: 350, easing: 'ease-out' }
+        );
+    }
+}
+
+// Anfitrião: chamado no "Encerrar" do último sorteado (o tempo já foi pausado)
+function abrirResumo() {
+    resumoLocal = {
+        segundos: segundosDe(timerEstado, agora()),
+        pessoas: timerEstado.historico.length + (timerEstado.pessoa.nome ? 1 : 0)
+    };
+    definirResumo(resumoLocal);
+}
+
+// Anfitrião: OK do resumo → aí sim vem o encerramento
+document.getElementById('resumoOk').addEventListener('click', () => {
+    if (window.isViewer || !resumoLocal) return;
+    resumoLocal = null;
+    definirResumo(null);
+    encerrarReuniao();
+});
 
 // ENCERRAMENTO DA REUNIÃO
 // Ao clicar em OK no último sorteado: aparece "Reunião encerrada, até a próxima", a tela inteira vira um

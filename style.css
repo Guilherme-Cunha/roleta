@@ -1324,6 +1324,61 @@ button:hover .ripple {
     display: none;
 }
 
+/* RESUMO DA REUNIÃO (duração), antes da tela de encerramento */
+#resumo {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1002;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.6);
+}
+
+#resumoConteudo {
+    width: 90%;
+    max-width: 500px;
+    padding: 2.5rem 3rem;
+    text-align: center;
+    border: 1px solid var(--primary-color);
+    border-radius: 12px;
+    background: rgba(0, 10, 4, 0.94);
+    box-shadow: 0 0 30px rgba(0, 255, 136, 0.5), inset 0 0 40px rgba(0, 255, 136, 0.08);
+}
+
+#resumoLabel {
+    margin-bottom: 1rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    color: var(--text-secondary);
+}
+
+#resumoLabel::after {
+    content: '█';
+    margin-left: 0.3em;
+    animation: piscar 1s steps(1) infinite;
+}
+
+#resumoDuracao {
+    margin-bottom: 0.6rem;
+    font-size: clamp(1.5rem, 6vw, 2.4rem);
+    font-weight: 700;
+    color: var(--primary-color);
+    text-shadow: 0 0 20px var(--primary-color);
+}
+
+#resumoDetalhe {
+    margin-bottom: 2rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 480px) {
+    #resumoConteudo {
+        padding: 1.5rem;
+    }
+}
+
 /* SCROLLBAR PERSONALIZADA */
 ::-webkit-scrollbar {
     width: 8px;

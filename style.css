@@ -1424,7 +1424,7 @@ button:hover .ripple {
 .tour-cartao p { font-size: 0.95rem; line-height: 1.45; white-space: pre-line; }
 .tour-contador { float: right; font-size: 0.75rem; color: var(--text-secondary); }
 .tour-acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-.tour-acoes button, .tour-ajuda {
+.tour-acoes button {
     border: 1px solid var(--primary-color);
     border-radius: 8px;
     background: transparent;
@@ -1436,17 +1436,8 @@ button:hover .ripple {
 .tour-acoes button { padding: 7px 14px; }
 .tour-acoes .tour-pular { margin-right: auto; border-color: transparent; color: var(--text-secondary); }
 .tour-acoes .tour-proximo { background: var(--primary-color); color: var(--background-darker); }
-.tour-ajuda {
-    position: fixed;
-    right: 14px;
-    bottom: 14px;
-    z-index: 900;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: var(--background-dark);
-    font-size: 1.1rem;
-}
+.tour-ajuda { font-weight: bold; }
+.input-actions .link-btn { flex-basis: 100px; }
 .tour-exemplo { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 4px 0 12px; padding: 12px; border: 1px dashed var(--primary-color); border-radius: 10px; }
 .tour-exemplo[hidden] { display: none; }
 .tour-exemplo small { color: var(--text-secondary); }

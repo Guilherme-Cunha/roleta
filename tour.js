@@ -25,11 +25,11 @@
         return el;
     };
 
-    const ajuda = criar('button', 'tour-ajuda', '?');
+    const ajuda = criar('button', 'gerar-btn tour-ajuda', '?');
     ajuda.type = 'button';
     ajuda.title = 'Como usar a roleta';
     ajuda.setAttribute('aria-label', 'Como usar a roleta');
-    document.body.appendChild(ajuda);
+    document.getElementById('openConfig').after(ajuda);
 
     const fundo = criar('div', 'tour');
     const foco = criar('div', 'tour-foco');

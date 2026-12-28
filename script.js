@@ -436,6 +436,18 @@ let usandoListaPadrao = true;   // a lista padrão é só demonstração: não p
 let textoNomes = '';             // conteúdo do campo de nomes (espelhado, somente leitura, para os espectadores)
 const NOMES_PADRAO = ["Aeronauta Barata", "Agrícola Beterraba Areia", "Agrícola da Terra Fonseca", "Alce Barbuda", "Amado Amoroso", "Amável Pinto", "Ravi", "Helena", "Igor", "Juliana"];
 
+// Nomes recebidos pelo endereço (#nomes=Ana,Bruno), usado pelo portal ao abrir a Daily
+function nomesDoEndereco() {
+    return (new URLSearchParams(window.location.hash.slice(1)).get('nomes') || '').split(',').join('\n');
+}
+
+function carregarNomesDoEndereco() {
+    const texto = nomesDoEndereco();
+    const campo = document.getElementById('names');
+    if (campo) campo.value = texto;
+    window.setupWheel(texto);
+}
+
 // Anfitrião: nomes digitados (vazio = lista padrão)
 window.setupWheel = function(texto = '') {
     if (window.isViewer || giro) return;
@@ -1813,9 +1825,7 @@ function resetarAposEncerramento() {
     encResetFeito = true;
     if (window.isViewer) return;   // o espectador recebe o estado novo do anfitrião
     timerEstado = { ...timerPadrao(), mostrar: timerEstado.mostrar };
-    const campo = document.getElementById('names');
-    if (campo) campo.value = '';
-    window.setupWheel('');
+    carregarNomesDoEndereco();
     encLocal = null;
     publicar();
 }
@@ -2093,11 +2103,8 @@ window.onload = () => {
         return;
     }
 
-    // O navegador restaura o conteúdo do textarea no reload; a rodada sempre começa limpa
-    const namesInput = document.getElementById('names');
-    if (namesInput) namesInput.value = '';
-
-    window.setupWheel('');
+    // O navegador restaura o conteúdo do textarea no reload: vale só o que veio no endereço
+    carregarNomesDoEndereco();
 };
 
 if (window.isViewer === false) {

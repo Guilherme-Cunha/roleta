@@ -45,35 +45,27 @@
       <canvas id="wheel" width="605" height="605"></canvas>
       <button id="spinBtn" style="display:none;" title="Gire para sortear o próximo.">Clique para Girar</button>
       
-      <!-- BONEQUINHO (palitinho em SVG) -->
       <div class="boneco" id="boneco" aria-hidden="true">
         <svg viewBox="0 0 100 200" xmlns="http://www.w3.org/2000/svg">
-          <!-- braço de trás -->
           <line x1="50" y1="62" x2="36" y2="96" stroke="#00ff88" stroke-width="11" stroke-linecap="round"/>
           <line x1="50" y1="62" x2="36" y2="96" stroke="#0a0a0a" stroke-width="9" stroke-linecap="round"/>
           <circle cx="34" cy="101" r="5.5" fill="#d2ad8a"/>
-          <!-- sobretudo: abas esvoaçando para trás -->
           <path d="M46 54 C28 68 14 98 8 146 L22 134 L28 152 L40 132 L48 122 Z" fill="#0a0a0a" stroke="#00ff88" stroke-width="1.2" stroke-linejoin="round"/>
-          <!-- perna de trás (esticada, impulsionando) -->
           <g id="perna-esquerda">
             <polyline points="48,120 38,148 27,168" fill="none" stroke="#0a0a0a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
             <ellipse cx="21" cy="172" rx="11" ry="5.5" transform="rotate(-25 21 172)" fill="#000" stroke="#00ff88" stroke-width="1.4"/>
           </g>
-          <!-- tronco -->
           <path d="M44 54 Q62 46 76 56 L72 122 Q58 130 44 122 Z" fill="#0a0a0a" stroke="#00ff88" stroke-width="1.2" stroke-linejoin="round"/>
           <path d="M60 50 L66 68 L77 56 Z" fill="#0a0a0a" stroke="#00ff88" stroke-width="1" stroke-linejoin="round"/>
-          <!-- perna da frente (dobrada, firme no chão) -->
           <g id="perna-direita">
             <polyline points="54,120 68,146 66,168" fill="none" stroke="#0a0a0a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
             <ellipse cx="73" cy="175" rx="11" ry="5.5" fill="#000" stroke="#00ff88" stroke-width="1.4"/>
           </g>
-          <!-- braço da frente: empurra a roleta e se ergue na decolagem -->
           <g id="braco">
             <line x1="66" y1="62" x2="94" y2="80" stroke="#00ff88" stroke-width="11" stroke-linecap="round"/>
             <line x1="66" y1="62" x2="94" y2="80" stroke="#0a0a0a" stroke-width="9" stroke-linecap="round"/>
             <circle cx="98" cy="82" r="5.5" fill="#d2ad8a"/>
           </g>
-          <!-- cabeça -->
           <circle id="cabeca" cx="60" cy="30" r="16" fill="#d2ad8a"/>
           <path d="M44 28 Q46 8 68 13 Q58 17 56 29 Z" fill="#111"/>
           <rect x="58" y="26" width="19" height="8" rx="3" fill="#000"/>
@@ -92,7 +84,6 @@
     </div>
   </div>
 
-  <!-- Resumo da reunião: aparece depois do último sorteado e antes da tela de encerramento -->
   <div id="resumo" aria-hidden="true">
     <div id="resumoConteudo">
       <div id="resumoLabel">&gt; REUNIÃO CONCLUÍDA</div>
@@ -131,7 +122,6 @@
     <div id="personTimer" style="display: none;"></div>
   </div>
 
-  <!-- Modal de Configurações: janela de terminal com chuva de letras da Matrix -->
   <div id="configModal" class="modal">
     <div class="modal-content">
       <canvas id="configChuva" class="config-chuva" aria-hidden="true"></canvas>
@@ -165,7 +155,6 @@
     </div>
   </div>
 
-  <!-- Encerramento da reunião: mensagem → ícone → túnel de código binário → desktop de um computador dos anos 90 -->
   <div id="encerramento" class="enc" aria-hidden="true" hidden>
     <div id="encPainel" class="enc-painel">
       <div id="encLinha1" class="enc-linha1"></div>
@@ -201,9 +190,23 @@
     <div id="encFlash" class="enc-flash"></div>
   </div>
 
-  <script src="script.js"></script>
+  <script src="js/base.js"></script>
+  <script src="js/fundo.js"></script>
+  <script src="js/som.js"></script>
+  <script src="js/roleta.js"></script>
+  <script src="js/invasao.js"></script>
+  <script src="js/sorteio.js"></script>
+  <script src="js/fogos.js"></script>
+  <script src="js/neo-giro.js"></script>
+  <script src="js/configuracoes.js"></script>
+  <script src="js/avisos.js"></script>
+  <script src="js/cronometro.js"></script>
+  <script src="js/efeitos.js"></script>
+  <script src="js/janela-sorteado.js"></script>
+  <script src="js/encerramento.js"></script>
+  <script src="js/neo-voador.js"></script>
+  <script src="js/inicializacao.js"></script>
   <script src="tour.js"></script>
-  <!-- Sincronização Firebase (anfitrião grava, espectadores só leem) -->
   <script type="module" src="sync.js"></script>
 </body>
 </html>

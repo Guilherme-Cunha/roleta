@@ -11,33 +11,31 @@ const firebaseConfig = {
     appId: "1:746437052107:web:bb80ce75617bd321a2fd4e"
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
+const aplicacao = initializeApp(firebaseConfig);
+const banco = getDatabase(aplicacao);
 
-const estadoRef = ref(db, 'roleta/estado');
-const hostRef = ref(db, 'roleta/host');
+const estadoRef = ref(banco, 'roleta/estado');
+const hostRef = ref(banco, 'roleta/host');
 
-const HEARTBEAT_MS = 10000;
-const DEBOUNCE_MS = 250;
+const INTERVALO_PRESENCA_MS = 10000;
+const ATRASO_ENVIO_MS = 250;
 
-let uid = null;
+let idUsuario = null;
 let anfitriaoAtivo = false;
-let heartbeat = null;
-let debounceTimer = null;
+let batimento = null;
+let temporizadorEnvio = null;
 let espectadorIniciado = false;
 
-// Relógio do servidor: todos os clientes calculam o giro na mesma linha do tempo
-onValue(ref(db, '.info/serverTimeOffset'), (snap) => {
-    window.definirOffsetServidor(snap.val() || 0);
+onValue(ref(banco, '.info/serverTimeOffset'), (registro) => {
+    window.definirOffsetServidor(registro.val() || 0);
 });
 
 let marcarConectado;
-const conectado = new Promise((resolve) => { marcarConectado = resolve; });
+const conectado = new Promise((resolver) => { marcarConectado = resolver; });
 
-onValue(ref(db, '.info/connected'), async (snap) => {
-    if (!snap.val()) return;
+onValue(ref(banco, '.info/connected'), async (registro) => {
+    if (!registro.val()) return;
     marcarConectado();
-    // Reconexão: o servidor apaga o host ao detectar a queda, então reassume a presença
     if (anfitriaoAtivo) {
         try {
             await onDisconnect(hostRef).remove();
@@ -48,48 +46,44 @@ onValue(ref(db, '.info/connected'), async (snap) => {
     }
 });
 
-const dadosHost = () => ({ uid, lastSeen: serverTimestamp() });
+const dadosHost = () => ({ uid: idUsuario, lastSeen: serverTimestamp() });
 const estadoSerializado = () => JSON.parse(JSON.stringify(window.obterEstado()));
 
-// ESPECTADOR: somente leitura — renderiza exatamente o estado publicado pelo anfitrião
 function iniciarEspectador() {
     if (espectadorIniciado) return;
     espectadorIniciado = true;
-    onValue(estadoRef, (snap) => window.aplicarEstadoRemoto(snap.val()));
+    onValue(estadoRef, (registro) => window.aplicarEstadoRemoto(registro.val()));
 
     let anfitriaoPresente = null;
-    onValue(hostRef, (snap) => {
-        const presente = snap.exists();
+    onValue(hostRef, (registro) => {
+        const presente = registro.exists();
         if (presente && anfitriaoPresente === false) {
-            window.showToast('✅ Anfitrião conectado.', 'success');
+            window.mostrarAviso('✅ Anfitrião conectado.', 'success');
         } else if (!presente && anfitriaoPresente !== false) {
-            window.showToast('⏳ Aguardando o anfitrião iniciar a roleta...', 'info');
+            window.mostrarAviso('⏳ Aguardando o anfitrião iniciar a roleta...', 'info');
         }
         anfitriaoPresente = presente;
     });
 }
 
-// ANFITRIÃO: ao abrir, assume o controle e zera o banco com os dados padrão
 window.publicarEstado = () => {};
 
 async function iniciarAnfitriao() {
     try {
-        // Auth só é necessário para o anfitrião: espectadores não baixam esse módulo
         const { getAuth, signInAnonymously } = await import("https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js");
-        uid = (await signInAnonymously(getAuth(app))).user.uid;
+        idUsuario = (await signInAnonymously(getAuth(aplicacao))).user.uid;
         await conectado;
 
-        await update(ref(db, 'roleta'), {
+        await update(ref(banco, 'roleta'), {
             host: dadosHost(),
             estado: estadoSerializado(),
-            // nós do modelo antigo
             nomes: null,
             fecharModal: null
         });
         await onDisconnect(hostRef).remove();
     } catch (erro) {
         console.error('Falha ao assumir como anfitrião:', erro);
-        window.showToast('⚠️ Não foi possível assumir como anfitrião (já existe outro ativo ou o acesso foi negado). Entrando como espectador.', 'warning', 8000);
+        window.mostrarAviso('⚠️ Não foi possível assumir como anfitrião (já existe outro ativo ou o acesso foi negado). Entrando como espectador.', 'warning', 8000);
         window.entrarModoEspectador();
         iniciarEspectador();
         return;
@@ -99,47 +93,46 @@ async function iniciarAnfitriao() {
 
     window.publicarEstado = ({ adiar = false } = {}) => {
         if (!anfitriaoAtivo) return;
-        clearTimeout(debounceTimer);
+        clearTimeout(temporizadorEnvio);
         const enviar = () => set(estadoRef, estadoSerializado()).catch(perderAnfitriao);
         if (adiar) {
-            debounceTimer = setTimeout(enviar, DEBOUNCE_MS);
+            temporizadorEnvio = setTimeout(enviar, ATRASO_ENVIO_MS);
         } else {
             enviar();
         }
     };
 
-    heartbeat = setInterval(() => {
+    batimento = setInterval(() => {
         set(hostRef, dadosHost()).catch(perderAnfitriao);
-    }, HEARTBEAT_MS);
+    }, INTERVALO_PRESENCA_MS);
 }
 
 function perderAnfitriao(erro) {
     if (!anfitriaoAtivo) return;
     console.error('Controle da roleta perdido:', erro);
     anfitriaoAtivo = false;
-    clearInterval(heartbeat);
-    clearTimeout(debounceTimer);
-    window.showToast('⚠️ Outro anfitrião assumiu a roleta. Você agora é espectador.', 'warning', 8000);
+    clearInterval(batimento);
+    clearTimeout(temporizadorEnvio);
+    window.mostrarAviso('⚠️ Outro anfitrião assumiu a roleta. Você agora é espectador.', 'warning', 8000);
     window.entrarModoEspectador();
     iniciarEspectador();
 }
 
-if (window.isViewer) {
+if (window.ehEspectador) {
     iniciarEspectador();
 } else {
     iniciarAnfitriao();
 }
 
-// Botão "Link Espectador"
-const shareBtn = document.getElementById('shareViewerBtn');
-if (shareBtn) {
-    shareBtn.addEventListener('click', async () => {
-        const viewerUrl = `${window.location.origin}${window.location.pathname}?role=viewer`;
+const botaoCompartilhar = document.getElementById('shareViewerBtn');
+if (botaoCompartilhar) {
+    botaoCompartilhar.addEventListener('click', async () => {
+        const enderecoEspectador = `${window.location.origin}${window.location.pathname}?role=viewer`;
         try {
-            await navigator.clipboard.writeText(viewerUrl);
-            window.showToast('🔗 Link de espectador copiado! Envie para quem vai assistir.', 'success');
+            await navigator.clipboard.writeText(enderecoEspectador);
+            window.mostrarAviso('🔗 Link de espectador copiado! Envie para quem vai assistir.', 'success');
         } catch {
-            window.prompt('Copie o link de espectador:', viewerUrl);
+            window.prompt('Copie o link de espectador:', enderecoEspectador);
         }
     });
 }

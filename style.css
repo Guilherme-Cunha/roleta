@@ -1,4 +1,3 @@
-/* RESET E CONFIGURAÇÕES GLOBAIS */
 * {
     margin: 0;
     padding: 0;
@@ -6,7 +5,7 @@
 }
 
 :root {
-    --font-sans: 'Courier New', Consolas, 'Lucida Console', monospace;   /* estilo terminal */
+    --font-sans: 'Courier New', Consolas, 'Lucida Console', monospace;
     --primary-color: #00ff88;
     --primary-dark: #00cc6a;
     --secondary-color: #8a2be2;
@@ -16,7 +15,7 @@
     --text-primary: #d8ffea;
     --text-secondary: #b0b0b0;
     --glass-bg: rgba(255, 255, 255, 0.1);
-    --pane-bg: rgba(14, 20, 16, 0.78);   /* "vidro" sem backdrop-filter: bem mais barato para a GPU */
+    --pane-bg: rgba(14, 20, 16, 0.78);
     --glass-border: rgba(255, 255, 255, 0.2);
     --glow-primary: 0 0 20px var(--primary-color);
     --glow-secondary: 0 0 30px var(--secondary-color);
@@ -32,11 +31,6 @@ body {
     background: var(--background-darker);
     color: var(--text-primary);
 
-    /* Dimensões derivadas do espaço realmente disponível (anfitrião: painel de
-       nomes + roleta lado a lado; espectador: só a roleta). min() garante que a
-       roleta nunca passa do que cabe na tela, em qualquer resolução ou zoom.
-       Obs.: sem `perspective` no body — ele faria os elementos `position: fixed`
-       (modal, toasts, timer) rolarem junto com a página no celular. */
     --pane-pad: 2rem;
     --wheel-size: min(700px, calc(100vw - 30rem), 70vh);
     --bw: clamp(64px, calc(var(--wheel-size) * 0.26), 128px);
@@ -44,7 +38,6 @@ body {
     --ptr: clamp(26px, calc(var(--wheel-size) * 0.08), 40px);
 }
 
-/* CANVAS BACKGROUND */
 #matrixCanvas {
     position: fixed;
     top: 0;
@@ -54,12 +47,11 @@ body {
     z-index: -1;
 }
 
-/* OVERLAY CRT/SCANLINE — reforça o clima retrô-hacker por cima de tudo */
 .crt-overlay {
     position: fixed;
     inset: 0;
     pointer-events: none;
-    z-index: 1004; /* acima até dos toasts */
+    z-index: 1004;
     background: repeating-linear-gradient(
         to bottom,
         rgba(0, 0, 0, 0.09) 0px,
@@ -69,7 +61,6 @@ body {
     );
 }
 
-/* JANELAS DE "HACKEAMENTO" FALSO — aparecem nas laterais enquanto a roleta gira */
 #hackingContainer {
     position: fixed;
     inset: 0;
@@ -142,10 +133,9 @@ body {
     width: 100%;
     height: 100%;
     pointer-events: none;
-    z-index: 1001; /* Acima do modal do winner */
+    z-index: 1001;
 }
 
-/* CONTAINER PRINCIPAL */
 .container {
     display: flex;
     flex-direction: row;
@@ -166,7 +156,6 @@ body {
     box-shadow: 0 0 22px rgba(0, 255, 136, 0.35), inset 0 0 30px rgba(0, 255, 136, 0.05);
 }
 
-/* ÁREA DE INPUT - DESIGN MODERNO */
 #inputArea {
     margin-right: 0;
     text-align: center;
@@ -175,7 +164,6 @@ body {
     gap: 1.5rem;
     width: 300px;
     flex: 0 0 auto;
-    /* mesma altura da caixa da roleta: roleta + padding + borda (1px de cada lado) */
     height: calc(var(--wheel-size) + var(--pane-pad) * 2 + 2px);
 }
 
@@ -209,7 +197,6 @@ textarea:focus {
     box-shadow: 0 0 16px rgba(0, 255, 136, 0.6);
 }
 
-/* durante o giro (anfitrião) e para o espectador o campo é só leitura */
 textarea.bloqueado {
     opacity: 0.65;
     cursor: not-allowed;
@@ -219,7 +206,6 @@ textarea::placeholder {
     color: rgba(0, 255, 136, 0.55);
 }
 
-/* BOTÕES — terminal: fundo preto, borda e brilho verdes; no hover inverte as cores */
 button {
     position: relative;
     overflow: hidden;
@@ -278,7 +264,6 @@ button:disabled:hover::before {
     left: -100%;
 }
 
-/* BOTÃO DE CONFIGURAÇÃO */
 .gerar-btn {
     font-size: 20px;
     padding: 0;
@@ -299,7 +284,6 @@ button:disabled:hover::before {
     justify-content: center;
 }
 
-/* ripple verde que nasce no ponto do clique */
 .ripple {
     position: absolute;
     border-radius: 50%;
@@ -317,7 +301,6 @@ button:hover .ripple {
     to { transform: scale(1); opacity: 0; }
 }
 
-/* "apertado": usado no espectador para espelhar o clique do anfitrião */
 .pressionado {
     animation: apertar 0.35s ease-out;
 }
@@ -328,7 +311,6 @@ button:hover .ripple {
     100% { transform: scale(1); }
 }
 
-/* CONTAINER DA ROLETA */
 #wheelContainer {
     position: relative;
     display: flex;
@@ -348,7 +330,6 @@ button:hover .ripple {
     border: 2px solid rgba(0, 255, 136, 0.45);
 }
 
-/* PONTEIRO DA ROLETA */
 #pointer {
     position: absolute;
     top: calc(var(--pane-pad) - var(--ptr) * 0.68);
@@ -362,7 +343,6 @@ button:hover .ripple {
 	transform: translateX(-50%) rotate(180deg);
 }
 
-/* BOTÃO GIRAR */
 #spinBtn {
     position: absolute;
     top: 50%;
@@ -393,7 +373,6 @@ button:hover .ripple {
     opacity: 0.3;
 }
 
-/* hover: o fundo próprio do botão (#spinBtn) vence o hover genérico, então a inversão de cores precisa ser repetida aqui */
 #spinBtn:not(:disabled):hover {
     background: var(--primary-color);
     color: #000;
@@ -420,8 +399,6 @@ button:hover .ripple {
     50% { opacity: 0; }
 }
 
-/* NEO NO GIRO — pousa, dá o impulso e sai voando (ver animarBoneco em script.js).
-   Posição e movimento vêm todos do JS (Web Animations); aqui só o visual. */
 .boneco {
     position: absolute;
     left: 0;
@@ -439,10 +416,9 @@ button:hover .ripple {
 .boneco svg {
     width: 100%;
     height: 100%;
-    overflow: visible;   /* braço erguido passa da caixa do desenho */
+    overflow: visible;
 }
 
-/* braço empurrando a roleta enquanto ele se prepara */
 .boneco.empurrando #braco {
     transform-origin: 66px 62px;
     animation: empurrarBraco 0.25s ease-in-out infinite alternate;
@@ -452,14 +428,12 @@ button:hover .ripple {
     to { transform: rotate(-28deg); }
 }
 
-/* braço erguido (punho para o alto) quando ele decola */
 .boneco.decolando #braco {
     transform-origin: 66px 62px;
     transform: rotate(-105deg);
     transition: transform 0.12s ease-out;
 }
 
-/* fumaça do pouso e do impulso */
 .fumaca {
     position: absolute;
     border-radius: 50%;
@@ -469,7 +443,6 @@ button:hover .ripple {
     z-index: 13;
 }
 
-/* onda de choque no chão (anel achatado em perspectiva) */
 .onda-choque {
     position: absolute;
     width: 40px;
@@ -481,7 +454,6 @@ button:hover .ripple {
     z-index: 13;
 }
 
-/* MODAL DO VENCEDOR */
 #modal {
     display: none;
     position: fixed;
@@ -490,7 +462,7 @@ button:hover .ripple {
     width: 100%;
     height: 100%;
     background: rgba(0, 0, 0, 0.6);
-    z-index: 1000; /* Abaixo dos fogos */
+    z-index: 1000;
     align-items: center;
     justify-content: center;
 }
@@ -534,7 +506,6 @@ button:hover .ripple {
     100% { text-shadow: 0 0 30px var(--primary-color), 0 0 40px var(--primary-color); }
 }
 
-/* GLITCH — toca uma vez quando o nome do vencedor aparece */
 #winner.glitch {
     animation: glitchText 0.4s steps(2, end) 1;
 }
@@ -552,8 +523,6 @@ button:hover .ripple {
     margin-top: 1rem;
 }
 
-/* NEO VOADOR — cruza a tela periodicamente (ver voarNeo em script.js).
-   Precisa ser filho direto do <body>: position:fixed relativo à viewport. */
 .boneco-voador {
     position: fixed;
     top: 0;
@@ -562,7 +531,7 @@ button:hover .ripple {
     opacity: 0;
     pointer-events: none;
     will-change: transform, opacity;
-    z-index: 1002; /* acima do modal do vencedor e dos fogos */
+    z-index: 1002;
     filter: drop-shadow(0 0 8px var(--primary-color));
 }
 
@@ -577,11 +546,10 @@ button:hover .ripple {
     transform-origin: center;
 }
 
-/* MODAL DE CONFIGURAÇÕES — "tela de computador" com chuva de letras da Matrix */
 .modal {
     display: none;
     position: fixed;
-    z-index: 1002; /* Acima dos fogos e do winner */
+    z-index: 1002;
     left: 0;
     top: 0;
     width: 100%;
@@ -608,7 +576,6 @@ button:hover .ripple {
     animation: modalSlide 0.4s ease;
 }
 
-/* scanlines de monitor por cima de tudo */
 .modal-content::after {
     content: '';
     position: absolute;
@@ -624,7 +591,6 @@ button:hover .ripple {
     );
 }
 
-/* chuva de letras (desenhada por criarChuvaMatrix em script.js) */
 .config-chuva {
     position: absolute;
     inset: 0;
@@ -751,12 +717,11 @@ button:hover .ripple {
     color: var(--accent-color);
 }
 
-/* TOAST NOTIFICATIONS */
 .toast-container {
     position: fixed;
     top: 20px;
     right: 20px;
-    z-index: 1003; /* Acima de tudo */
+    z-index: 1003;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -809,7 +774,6 @@ button:hover .ripple {
     border-radius: 0;
 }
 
-/* TIMER */
 #timerBox {
     position: fixed;
     top: 20px;
@@ -823,7 +787,7 @@ button:hover .ripple {
     border-radius: 26px;
     border: 1px solid var(--glass-border);
     box-shadow: var(--glow-primary);
-    z-index: 1003; /* Acima de tudo */
+    z-index: 1003;
     font-family: monospace;
     pointer-events: none;
 }
@@ -841,14 +805,13 @@ button:hover .ripple {
 }
 
 .timer-btn {
-    pointer-events: auto; /* o box ignora cliques; só o botão responde */
+    pointer-events: auto;
     padding: 0.3rem 0.8rem;
     font-size: 0.75rem;
     box-shadow: none;
     white-space: nowrap;
 }
 
-/* tempos de cada pessoa: um abaixo do outro, menores que o geral; o de quem fala agora fica por último */
 #personTimer {
     display: flex;
     flex-direction: column;
@@ -858,7 +821,7 @@ button:hover .ripple {
     padding-top: 0.4rem;
     border-top: 1px solid var(--glass-border);
     font-size: 0.85rem;
-    pointer-events: auto; /* o box ignora cliques; a lista precisa rolar quando há muitas pessoas */
+    pointer-events: auto;
 }
 
 .pessoa-linha {
@@ -886,9 +849,6 @@ button:hover .ripple {
     color: var(--primary-color);
 }
 
-/* RESPONSIVIDADE */
-/* O tamanho da roleta e do boneco vem das variáveis do body (ver topo do arquivo);
-   aqui só muda o layout por faixa de largura. */
 @media (max-width: 1024px) {
     body {
         --pane-pad: 1rem;
@@ -939,8 +899,6 @@ button:hover .ripple {
     }
 }
 
-/* ESPECTADOR: vê a mesma tela do anfitrião, exceto os botões de configurar e compartilhar.
-   Os botões que aparecem (girar, iniciar/pausar, OK) são somente leitura. */
 .viewer .input-actions,
 .viewer #configModal {
     display: none !important;
@@ -956,7 +914,6 @@ button:hover .ripple {
     resize: none;
 }
 
-/* EFEITOS DE CLIQUE, CURSOR E SORTEIO (script.js) */
 #efeitos {
     position: fixed;
     inset: 0;
@@ -970,7 +927,7 @@ button:hover .ripple {
     position: absolute;
     font-family: 'Courier New', monospace;
     font-weight: 700;
-    color: #e6fff2;   /* mais claro que a chuva Matrix, para destacar */
+    color: #e6fff2;
     text-shadow: 0 0 6px var(--primary-color), 0 0 12px var(--primary-color);
     will-change: transform, opacity;
 }
@@ -986,7 +943,6 @@ button:hover .ripple {
     background: radial-gradient(circle at center, rgba(0, 255, 136, 0.55), rgba(0, 255, 136, 0.12) 55%, transparent 80%);
 }
 
-/* EFEITO GÊNIO: faixas horizontais da janela deformadas em funil (ver abrirComGenio em script.js) */
 .genio {
     position: fixed;
     inset: 0;
@@ -1000,11 +956,10 @@ button:hover .ripple {
     will-change: transform, opacity;
 }
 
-/* ENCERRAMENTO DA REUNIÃO — mensagem, ícone, túnel de código e desktop dos anos 90 (ver atualizarEncerramento em script.js) */
 .enc {
     position: fixed;
     inset: 0;
-    z-index: 1100; /* acima de tudo, inclusive do CRT e dos toasts */
+    z-index: 1100;
     opacity: 0;
     overflow: hidden;
     background: #000;
@@ -1068,7 +1023,8 @@ button:hover .ripple {
     height: 96px;
     margin: -48px 0 0 -48px;
     opacity: 0;
-    z-index: 3;   /* acima do monitor: o ícone voa até o desktop */
+    z-index: 3;
+    pointer-events: none;
     will-change: transform, opacity;
 }
 
@@ -1081,7 +1037,6 @@ button:hover .ripple {
     z-index: 4;
 }
 
-/* ícone do aplicativo: a roleta com o ponteiro */
 .app-icone {
     position: relative;
     width: 100%;
@@ -1112,7 +1067,6 @@ button:hover .ripple {
     clip-path: polygon(50% 100%, 0 0, 100% 0);
 }
 
-/* computador dos anos 90 */
 .enc-monitor {
     position: absolute;
     inset: 0;
@@ -1314,7 +1268,6 @@ button:hover .ripple {
         linear-gradient(#37f 0 50%, #fc3 0) right / 50% 100% no-repeat;
 }
 
-/* espectador: vê o ícone e a dica, mas não consegue clicar */
 .viewer .desk-app {
     pointer-events: none;
     cursor: default;
@@ -1324,7 +1277,6 @@ button:hover .ripple {
     display: none;
 }
 
-/* RESUMO DA REUNIÃO (duração), antes da tela de encerramento */
 #resumo {
     display: none;
     position: fixed;
@@ -1379,7 +1331,6 @@ button:hover .ripple {
     }
 }
 
-/* SCROLLBAR PERSONALIZADA */
 ::-webkit-scrollbar {
     width: 8px;
 }
@@ -1397,7 +1348,6 @@ button:hover .ripple {
     background: var(--primary-dark);
 }
 
-/* PASSO A PASSO (tour.js) */
 .tour { position: fixed; inset: 0; z-index: 2000; }
 .tour[hidden], .tour button[hidden], .tour-ajuda[hidden] { display: none; }
 .tour-foco {

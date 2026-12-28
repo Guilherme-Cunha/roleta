@@ -1396,3 +1396,71 @@ button:hover .ripple {
 ::-webkit-scrollbar-thumb:hover {
     background: var(--primary-dark);
 }
+
+/* PASSO A PASSO (tour.js) */
+.tour { position: fixed; inset: 0; z-index: 2000; }
+.tour[hidden], .tour button[hidden], .tour-ajuda[hidden] { display: none; }
+.tour-foco {
+    position: fixed;
+    border: 2px solid var(--primary-color);
+    border-radius: 14px;
+    box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.78), var(--glow-primary);
+    pointer-events: none;
+    transition: all 0.25s ease;
+}
+.tour-foco.vazio { left: 50%; top: 50%; width: 0; height: 0; border: 0; box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.78); }
+.tour-cartao {
+    position: fixed;
+    width: min(340px, calc(100vw - 24px));
+    padding: 16px 18px;
+    border: 1px solid var(--primary-color);
+    border-radius: 12px;
+    background: var(--background-dark);
+    box-shadow: var(--glow-primary);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+}
+.tour-cartao h3 { margin-bottom: 8px; color: var(--primary-color); font-size: 1.1rem; }
+.tour-cartao p { font-size: 0.95rem; line-height: 1.45; white-space: pre-line; }
+.tour-contador { float: right; font-size: 0.75rem; color: var(--text-secondary); }
+.tour-acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.tour-acoes button, .tour-ajuda {
+    border: 1px solid var(--primary-color);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--primary-color);
+    font-family: var(--font-sans);
+    font-weight: bold;
+    cursor: pointer;
+}
+.tour-acoes button { padding: 7px 14px; }
+.tour-acoes .tour-pular { margin-right: auto; border-color: transparent; color: var(--text-secondary); }
+.tour-acoes .tour-proximo { background: var(--primary-color); color: var(--background-darker); }
+.tour-ajuda {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    z-index: 900;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--background-dark);
+    font-size: 1.1rem;
+}
+.tour-exemplo { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 4px 0 12px; padding: 12px; border: 1px dashed var(--primary-color); border-radius: 10px; }
+.tour-exemplo[hidden] { display: none; }
+.tour-exemplo small { color: var(--text-secondary); }
+.tour-exemplo strong { font-size: 1.1rem; }
+.tour-ok {
+    padding: 6px 22px;
+    border-radius: 8px;
+    background: var(--primary-color);
+    color: var(--background-darker);
+    font-weight: bold;
+    animation: tourPulso 1.2s ease-out infinite;
+}
+@keyframes tourPulso {
+    from { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.8); }
+    to { box-shadow: 0 0 0 14px rgba(0, 255, 136, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .tour-ok { animation: none; box-shadow: var(--glow-primary); } }
